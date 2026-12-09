@@ -67,6 +67,7 @@ fun MonitoreoPantalla(onSalir: () -> Unit) {
     val humedad by viewModel.humedad.collectAsState()
     val umbral by viewModel.umbral.collectAsState()
     val manual by viewModel.manual.collectAsState()
+    val bomba by viewModel.bomba.collectAsState()
     val estado by viewModel.estado.collectAsState()
     val historial by viewModel.historial.collectAsState()
 
@@ -125,6 +126,7 @@ fun MonitoreoPantalla(onSalir: () -> Unit) {
             Spacer(modifier = Modifier.height(14.dp))
             TarjetaRiego(
                 encendido = manual,
+                bomba = bomba,
                 onCambio = viewModel::fijarManual,
             )
         }
@@ -305,7 +307,11 @@ private fun TarjetaUmbral(
 }
 
 @Composable
-private fun TarjetaRiego(encendido: Boolean, onCambio: (Boolean) -> Unit) {
+private fun TarjetaRiego(
+    encendido: Boolean,
+    bomba: Boolean?,
+    onCambio: (Boolean) -> Unit,
+) {
     Tarjeta {
         Row(verticalAlignment = Alignment.CenterVertically) {
             IconoTeal { Gota() }
@@ -327,6 +333,21 @@ private fun TarjetaRiego(encendido: Boolean, onCambio: (Boolean) -> Unit) {
             Text(text = "Activar Riego", color = Titulo, fontSize = 16.sp)
             Interruptor(encendido = encendido, onCambio = onCambio)
         }
+        Spacer(modifier = Modifier.height(14.dp))
+        Text(
+            text = textoBomba(bomba),
+            color = if (bomba == true) RiegoOn else Texto,
+            fontSize = 15.sp,
+            fontWeight = FontWeight.SemiBold,
+        )
+    }
+}
+
+private fun textoBomba(bomba: Boolean?): String {
+    return when (bomba) {
+        true -> "Bomba encendida"
+        false -> "Bomba apagada"
+        null -> "Bomba sin lectura"
     }
 }
 

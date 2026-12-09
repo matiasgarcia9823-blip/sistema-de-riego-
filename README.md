@@ -44,14 +44,14 @@ GET /cmd?accion=UMBRAL:40&n=1&sig=5856dc108c79b773c1312da0ee8756b301aae31ffd012a
 | --- | --- |
 | `UMBRAL:<número>` | Cambia el umbral de humedad. |
 | `ACT:ON` | Riego manual encendido. |
-| `ACT:OFF` | Riego manual apagado. |
-| `ACT:AUTO` | Vuelve al automático. En la pantalla, soltar el interruptor manda esta orden. |
+| `ACT:OFF` | Riego manual apagado. Apagar el interruptor manda esta orden y la bomba queda apagada aunque el suelo esté seco. |
+| `ACT:AUTO` | Vuelve al automático. La bomba se enciende solo si la humedad queda bajo el umbral. |
 
 Aceptada: HTTP 200 y `ACK;<accion>;OK`. Firma mala: 401. Contador repetido: 409.
 
 ## Medidas de seguridad
 
-1. Login local en SQLite. Sin sesión no se muestran los controles. La cuenta de la demo es `demo` / `demo1234`. Si Hertzbench abre la app con el extra `usuario=demo`, entra sola.
+1. Login local en SQLite. La clave se guarda como hash con sal (PBKDF2-HMAC-SHA256) y no en texto plano. Sin sesión no se muestran los controles. La cuenta de la demo es `demo` / `demo1234`. Si Hertzbench abre la app con el extra `usuario=demo`, entra sola.
 2. Cada lectura se acepta solo si el checksum cuadra. Si no, la app la descarta y muestra `Reconectando...`.
 3. Cada orden lleva HMAC-SHA256 y un contador que solo puede crecer. La firma se revisa antes que el contador. Una firma mala no avanza el contador de la placa.
 4. La clave de demostración es `clave-compartida-demo`, la del ejemplo de la guía, y es la misma en `firmware/secrets.example.h` y en la app. Para usar otra, se copia ese archivo como `firmware/secrets.h` (no se sube) y se cambia `ClaveCompartida` en la app.

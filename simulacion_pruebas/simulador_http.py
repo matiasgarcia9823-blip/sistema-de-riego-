@@ -258,6 +258,22 @@ def run_pruebas():
         "umbral %.1f bomba %s" % (app.placa.umbral, app.placa.actuador),
     )
 
+    seca = Placa()
+    seca.adc = 2480
+    codigo, cuerpo = seca.comando("ACT:OFF", "1", firmar("CMD;ACT:OFF;1"))
+    apagada = seca.lectura()
+    exigir(
+        "H16 ACT:OFF con suelo seco no vuelve a regar",
+        codigo == 200 and seca.manual and seca.actuador is False and apagada == "LEC;20.0;40.0;OFF;211",
+        "%s %s" % (cuerpo, apagada),
+    )
+    codigo, cuerpo = seca.comando("ACT:AUTO", "2", firmar("CMD;ACT:AUTO;2"))
+    exigir(
+        "H17 ACT:AUTO con suelo seco enciende la bomba",
+        codigo == 200 and seca.manual is False and seca.lectura() == "LEC;20.0;40.0;ON;149",
+        seca.lectura(),
+    )
+
 
 def main():
     try:

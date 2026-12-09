@@ -43,6 +43,9 @@ class MonitoreoViewModel(
     private val _manual = MutableStateFlow(false)
     val manual: StateFlow<Boolean> = _manual
 
+    private val _bomba = MutableStateFlow<Boolean?>(null)
+    val bomba: StateFlow<Boolean?> = _bomba
+
     private val _estado = MutableStateFlow("Conectando...")
     val estado: StateFlow<String> = _estado
 
@@ -73,6 +76,7 @@ class MonitoreoViewModel(
         sesion?.cancel()
         sesion = null
         _estado.value = "Conectando..."
+        _bomba.value = null
     }
 
     fun moverUmbral(valor: Float) {
@@ -89,7 +93,7 @@ class MonitoreoViewModel(
 
     fun fijarManual(encendido: Boolean) {
         _manual.value = encendido
-        encolar(if (encendido) "ACT:ON" else "ACT:AUTO")
+        encolar(if (encendido) "ACT:ON" else "ACT:OFF")
     }
 
     private fun encolar(accion: String) {
@@ -129,11 +133,13 @@ class MonitoreoViewModel(
                     _umbral.value = lectura.umbral.coerceIn(0f, 100f)
                     umbralAplicado = true
                 }
+                _bomba.value = lectura.actuador
                 _estado.value = "Conectado"
                 despacharPendientes()
                 espera = 1_000L
                 delay(2_000L)
             } else {
+                _bomba.value = null
                 _estado.value = "Reconectando..."
                 delay(espera)
                 espera = minOf(espera * 2, 30_000L)
@@ -170,8 +176,17 @@ class MonitoreoViewModel(
                     val respuesta = enlace.enviar(pendiente.accion)
                     if (respuesta.codigo == 200 && respuesta.cuerpo.startsWith("ACK")) {
                         comandos.marcar(pendiente.id)
-                        if (pendiente.accion == "ACT:ON") _manual.value = true
-                        if (pendiente.accion == "ACT:AUTO") _manual.value = false
+                        when (pendiente.accion) {
+                            "ACT:ON" -> {
+                                _manual.value = true
+                                _bomba.value = true
+                            }
+                            "ACT:OFF" -> {
+                                _manual.value = false
+                                _bomba.value = false
+                            }
+                            "ACT:AUTO" -> _manual.value = false
+                        }
                     } else if (respuesta.codigo == 401) {
                         comandos.marcar(pendiente.id)
                     } else {

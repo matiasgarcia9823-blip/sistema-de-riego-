@@ -6,7 +6,7 @@ Comando: `python simulacion_pruebas/simulador_http.py`
 
 Entorno: Python 3, sin placas y sin Hertzbench. El script usa la misma máquina de `firmware/firmware.ino` y el mismo parser que `EnlaceHttp.kt`.
 
-Resultado de la corrida: `PRUEBAS OK`. 15 comprobaciones, ninguna fallida.
+Resultado de la corrida: `PRUEBAS OK`. 17 comprobaciones, ninguna fallida.
 
 El checksum de la lectura es la suma de los bytes de `humedad;umbral;ON|OFF`, módulo 256. La firma es HMAC-SHA256 de `CMD;<accion>;<contador>` con la clave `clave-compartida-demo`, en hexadecimal minúscula.
 
@@ -29,6 +29,8 @@ El checksum de la lectura es la suma de los bytes de `humedad;umbral;ON|OFF`, m�
 | H13 | ADC en cero, como el emulador sin sensor | ADC 0 | porcentaje 100 | PASS |
 | H14 | Dos órdenes con el enlace caído | `UMBRAL:40` y `ACT:ON` | siguen con `sincronizada = false` | PASS |
 | H15 | Al volver el enlace se reenvían | las dos órdenes pendientes | umbral 40 y bomba encendida | PASS |
+| H16 | Manual apagado con suelo al 20 % | `ACT:OFF`, contador 1 | `LEC;20.0;40.0;OFF;211` | PASS. La bomba quedó apagada |
+| H17 | Automático con el mismo suelo seco | `ACT:AUTO`, contador 2 | `LEC;20.0;40.0;ON;149` | PASS. El automático volvió a regar |
 
 ## Qué cubre Hertzbench
 

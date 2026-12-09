@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import cl.inacap.riego.data.AppDatabase
+import cl.inacap.riego.data.ClaveLocal
 import cl.inacap.riego.data.Cuentas
 import cl.inacap.riego.data.Usuario
 import cl.inacap.riego.data.UsuarioDao
@@ -25,10 +26,20 @@ class LoginViewModel(private val dao: UsuarioDao) : ViewModel() {
     private val _comprobando = MutableStateFlow(false)
     val comprobando: StateFlow<Boolean> = _comprobando
 
+    private val salDesconocida = ClaveLocal.nuevaSal()
+    private val hashDesconocido = ClaveLocal.hash(" ", salDesconocida)
+
     fun preparar(usuarioExtra: String?) {
         viewModelScope.launch {
             if (dao.buscar(Cuentas.DEMO) == null) {
-                dao.insertar(Usuario(Cuentas.DEMO, Cuentas.CLAVE_DEMO))
+                val sal = ClaveLocal.nuevaSal()
+                dao.insertar(
+                    Usuario(
+                        usuario = Cuentas.DEMO,
+                        clave = ClaveLocal.hash(Cuentas.CLAVE_DEMO, sal),
+                        sal = sal,
+                    ),
+                )
             }
             if (!usuarioExtra.isNullOrBlank() && dao.buscar(usuarioExtra) != null) {
                 _sesion.value = usuarioExtra
@@ -42,7 +53,10 @@ class LoginViewModel(private val dao: UsuarioDao) : ViewModel() {
         viewModelScope.launch {
             _comprobando.value = true
             val fila = dao.buscar(usuario.trim())
-            if (fila == null || fila.clave != clave) {
+            val sal = fila?.sal ?: salDesconocida
+            val hashGuardado = fila?.clave ?: hashDesconocido
+            val coincide = ClaveLocal.coincide(clave, sal, hashGuardado)
+            if (fila == null || !coincide) {
                 _error.value = "Credenciales incorrectas"
                 _sesion.value = null
             } else {

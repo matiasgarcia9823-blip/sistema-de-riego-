@@ -7,4 +7,5 @@ import androidx.room.PrimaryKey
 data class Usuario(
     @PrimaryKey val usuario: String,
     val clave: String,
+    val sal: String,
 )
